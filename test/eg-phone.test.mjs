@@ -17,6 +17,7 @@ import {
   parseEgyptianMobile,
   toE164,
   toNational,
+  toWhatsAppLink,
   validateEgyptianMobile,
 } from '../dist/esm/index.js';
 
@@ -152,6 +153,31 @@ describe('conversion and formatting', () => {
 
   it('cleanEgyptianMobile is an alias of normalizeEgyptianMobile', () => {
     assert.equal(cleanEgyptianMobile, normalizeEgyptianMobile);
+  });
+});
+
+describe('toWhatsAppLink', () => {
+  it('uses international digits without a plus for every accepted spelling', () => {
+    for (const input of [
+      '01012345678', '+20 101-234-5678', '00201012345678',
+      '201012345678', '٠١٠١ ٢٣٤ ٥٦٧٨', '0101-234-5678',
+    ]) {
+      assert.equal(toWhatsAppLink(input), 'https://wa.me/201012345678', input);
+    }
+  });
+
+  it('encodes a non-empty message as one query value', () => {
+    assert.equal(
+      toWhatsAppLink('01112345678', 'أ & +?#%'),
+      'https://wa.me/201112345678?text=%D8%A3%20%26%20%2B%3F%23%25',
+    );
+    assert.equal(toWhatsAppLink('01112345678', ''), 'https://wa.me/201112345678');
+  });
+
+  it('returns null for invalid numbers even with a message', () => {
+    for (const input of [null, undefined, '', '0101', '01312345678', 'not a number']) {
+      assert.equal(toWhatsAppLink(input, 'Hello'), null);
+    }
   });
 });
 

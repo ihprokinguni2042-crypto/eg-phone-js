@@ -73,6 +73,21 @@ const { toE164 } = require('@mohmad-dev/eg-phone-js');
 toE164('0101 234 5678'); // '+201012345678'
 ```
 
+### WhatsApp chat links
+
+Pass the message as plain text. The helper returns a URL without opening
+a chat or sending a message.
+
+```js
+import { toWhatsAppLink } from '@mohmad-dev/eg-phone-js';
+
+console.log(toWhatsAppLink('٠١٠١ ٢٣٤ ٥٦٧٨'));
+// https://wa.me/201012345678
+console.log(toWhatsAppLink('+20 101-234-5678', 'Size & price?'));
+// https://wa.me/201012345678?text=Size%20%26%20price%3F
+console.log(toWhatsAppLink('0101')); // null
+```
+
 ## Accepted input forms
 
 Separators (spaces, dashes, dots, parentheses) and Arabic-Indic /
@@ -122,6 +137,7 @@ For the current operator you need an HLR/portability lookup service.
 | `isValidEgyptianMobile(input)` | `boolean` |
 | `normalizeEgyptianMobile(input)` / `cleanEgyptianMobile(input)` | canonical national `01xxxxxxxxx \| null` |
 | `toE164(input)` | `+20xxxxxxxxxx \| null` |
+| `toWhatsAppLink(input, text?)` | WhatsApp chat URL `\| null` |
 | `toNational(input)` | `01xxxxxxxxx \| null` |
 | `formatEgyptianMobile(input, style?)` | `national` · `national-compact` · `international` · `e164` · `idd` |
 | `getOperator(input)` / `detectOperator(input)` | `{ code, name, prefix, portabilityWarning } \| null` |

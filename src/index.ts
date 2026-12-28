@@ -353,6 +353,21 @@ export function toE164(input: unknown): string | null {
 }
 
 /**
+ * Build a WhatsApp chat link for an Egyptian mobile number.
+ * Returns `null` for invalid numbers. Pass plain text, not a pre-encoded message.
+ *
+ * @example
+ * toWhatsAppLink('0101 234 5678', 'Hello there');
+ * // 'https://wa.me/201012345678?text=Hello%20there'
+ */
+export function toWhatsAppLink(input: unknown, text?: string): string | null {
+  const number = toE164(input);
+  if (number === null) return null;
+  const link = `https://wa.me/${number.slice(1)}`;
+  return text ? `${link}?text=${encodeURIComponent(text)}` : link;
+}
+
+/**
  * Convert to national format (`01012345678`), or return `null` when invalid.
  */
 export function toNational(input: unknown): string | null {
