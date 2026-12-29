@@ -8,6 +8,7 @@ import {
   cleanEgyptianMobile,
   detectOperator,
   equalsEgyptianMobile,
+  extractEgyptianMobiles,
   formatEgyptianMobile,
   getOperator,
   isValidEgyptianMobile,
@@ -20,6 +21,47 @@ import {
   toWhatsAppLink,
   validateEgyptianMobile,
 } from '../dist/esm/index.js';
+
+describe('extractEgyptianMobiles', () => {
+  it('normalizes and deduplicates in first-seen order', () => {
+    const text = 'First: ٠١٥١٢٣٤٥٦٧٨, then +20 (0)101-234-5678.\n' +
+      'Again: 00201512345678, 01012345678. Last: 0020 121 234 5678.';
+    assert.deepEqual(extractEgyptianMobiles(text), [
+      '+201512345678',
+      '+201012345678',
+      '+201212345678',
+    ]);
+  });
+
+  it('keeps separate numbers in a space-delimited list', () => {
+    assert.deepEqual(extractEgyptianMobiles('01112345678 201012345678 1112345678'), [
+      '+201112345678',
+      '+201012345678',
+    ]);
+  });
+
+  it('does not absorb a list index or ticket number into the mobile', () => {
+    assert.deepEqual(extractEgyptianMobiles('1. 0101 234 56 78; ticket 20 01112345678'), [
+      '+201012345678',
+      '+201112345678',
+    ]);
+  });
+
+  it('rejects longer digit runs, foreign numbers and unallocated prefixes', () => {
+    for (const value of [
+      '901012345678', '010123456789', '١٠١٠١٢٣٤٥٦٧٨', '+2010123456789',
+      '+441012345678', '01312345678', '01412345678', '01612345678',
+    ]) {
+      assert.deepEqual(extractEgyptianMobiles(value), [], value);
+    }
+  });
+
+  it('returns an empty array for invalid input or no matches', () => {
+    for (const value of [undefined, null, 123, {}, '', 'no numbers', '01012\n345678']) {
+      assert.deepEqual(extractEgyptianMobiles(value), []);
+    }
+  });
+});
 
 describe('parseEgyptianMobile', () => {
   it('parses a national number into every form', () => {

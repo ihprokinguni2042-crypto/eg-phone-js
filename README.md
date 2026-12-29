@@ -73,6 +73,23 @@ const { toE164 } = require('@mohmad-dev/eg-phone-js');
 toE164('0101 234 5678'); // '+201012345678'
 ```
 
+### Extract numbers from text
+
+`extractEgyptianMobiles(text: unknown): string[]` returns unique E.164 strings
+in order of first appearance. Different spellings of the same mobile count once.
+Non-string input or text without a valid mobile returns `[]`.
+
+```js
+import { extractEgyptianMobiles } from '@mohmad-dev/eg-phone-js';
+
+const text = 'Call ٠١٥١٢٣٤٥٦٧٨ or +20 101 234 5678. Backup: 00201512345678.';
+console.log(extractEgyptianMobiles(text));
+// ['+201512345678', '+201012345678']
+```
+
+The extractor skips invalid prefixes and numbers embedded in longer digit runs.
+A line break separates candidates.
+
 ### WhatsApp chat links
 
 Pass the message as plain text. The helper returns a URL without opening
@@ -105,7 +122,7 @@ Eastern Arabic / full-width digits are allowed anywhere.
 
 Landlines (e.g. `02…`), unallocated prefixes (`013`, `014`, `016`, …),
 foreign country codes, letters, and wrong lengths are rejected.
-Every function returns `null` / `false` for invalid input instead of
+Single-number functions return `null` / `false` for invalid input instead of
 throwing — except `maskEgyptianMobile`, which throws `RangeError` for
 invalid *options* (a programmer error, not user input).
 
@@ -136,6 +153,7 @@ For the current operator you need an HLR/portability lookup service.
 | `validateEgyptianMobile(input)` | `{ valid: true, value } \| { valid: false, reason, message }` |
 | `isValidEgyptianMobile(input)` | `boolean` |
 | `normalizeEgyptianMobile(input)` / `cleanEgyptianMobile(input)` | canonical national `01xxxxxxxxx \| null` |
+| `extractEgyptianMobiles(text)` | Unique E.164 strings in first-seen order (`string[]`) |
 | `toE164(input)` | `+20xxxxxxxxxx \| null` |
 | `toWhatsAppLink(input, text?)` | WhatsApp chat URL `\| null` |
 | `toNational(input)` | `01xxxxxxxxx \| null` |

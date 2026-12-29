@@ -353,6 +353,31 @@ export function toE164(input: unknown): string | null {
 }
 
 /**
+ * Find unique Egyptian mobiles in free text, in first-seen E.164 order.
+ * Non-string input and text with no matches return an empty array.
+ *
+ * @example
+ * ```ts
+ * extractEgyptianMobiles('Call 01012345678 or +20 101 234 5678');
+ * // ['+201012345678']
+ * ```
+ */
+export function extractEgyptianMobiles(text: unknown): string[] {
+  if (typeof text !== 'string') return [];
+
+  // Keep the carrier digits together so a list marker like "1." cannot start a number.
+  // Allow visual separators within a line, but never start or end inside a digit run.
+  const candidates =
+    /(?<![+\p{Nd}])(?:(?:\+20|0020)[\p{Zs}\t().-]*)?(?:0[\p{Zs}\t().-]*|20)?1\d(?:[\p{Zs}\t().-]*\d){8}(?!\p{Nd})/gu;
+  const numbers = new Set<string>();
+  for (const [candidate] of normalizeDigits(text).matchAll(candidates)) {
+    const number = toE164(candidate);
+    if (number !== null) numbers.add(number);
+  }
+  return [...numbers];
+}
+
+/**
  * Build a WhatsApp chat link for an Egyptian mobile number.
  * Returns `null` for invalid numbers. Pass plain text, not a pre-encoded message.
  *
